@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Olive Gate Realty: tell us what you need</title>
+<meta name="description" content="Demo enquiry form of a fictional real estate agency.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+main{background:var(--mist);padding-block:clamp(28px,5vw,64px)}
+.grid{display:grid;grid-template-columns:1fr 1.05fr;gap:clamp(28px,5vw,72px);align-items:start}
+.lead{margin-block:16px 28px;color:var(--soft);font-size:1.08rem;max-width:32em}
+.next{list-style:none;padding:0;display:grid;gap:14px;max-width:32em}.next li{padding-inline-start:18px;border-inline-start:4px solid var(--olive)}
+form{background:#fff;border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,30px);display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}
+.wide{grid-column:1/-1}label{display:block;font-weight:600;font-size:.95rem;margin-bottom:4px}
+input:not([type=checkbox]),select,textarea{width:100%;min-height:48px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff}
+textarea{min-height:92px;resize:vertical;display:block}[aria-invalid=true]{border-color:var(--clay)!important}
+.check{display:flex;gap:10px;align-items:start;font-weight:400;margin:0}.check input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--olive)}
+.hp{position:absolute;inset-inline-start:-9999px}.done{background:#fff;border:1px solid var(--line);border-radius:18px;padding:32px;display:grid;gap:14px;justify-items:start}
+.ref{font-size:1.6rem;font-weight:600;color:var(--olive)}footer{padding-block:20px;color:var(--soft);font-size:.9rem}
+[hidden]{display:none!important}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}@media(max-width:460px){form{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<p class="demo" data-t="demo">Demo project. Olive Gate Realty is a fictional company.</p>
+<header class="wrap"><div class="brand"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M4 28V14a11 11 0 0 1 22 0v14h-6V15a5 5 0 0 0-10 0v13z" fill="#4f6b22"/></svg>Olive Gate Realty</div>
+<button class="plain" id="lang" lang="ar">العربية</button></header>
+<main><div class="wrap grid">
+  <div>
+    <h1 data-t="h1">Tell us what you need. An agent will call you.</h1>
+    <p class="lead" data-t="lead">Buying, renting or selling in Amman: one short form reaches the right person.</p>
+    <ul class="next"><li data-t="n1">You get a request number right away.</li><li data-t="n2">If you agree, a confirmation arrives on WhatsApp.</li><li data-t="n3">An agent reads your message before calling, so you do not repeat yourself.</li></ul>
+  </div>
+  <div>
+  <form id="f" novalidate>
+    <div class="wide"><label for="name" data-t="name">Full name</label><input id="name" name="name" autocomplete="name" maxlength="80"><p class="err" id="e-name"></p></div>
+    <div><label for="phone" data-t="phone">Phone</label><input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="25" placeholder="079 000 0000" dir="ltr"><p class="err" id="e-phone"></p></div>
+    <div><label for="email" data-t="email">Email</label><input id="email" name="email" type="email" autocomplete="email" maxlength="200" dir="ltr"><p class="err" id="e-email"></p></div>
+    <div><label for="intent" data-t="intent">I want to</label><select id="intent" name="intent"><option value="buy" data-t="buy">Buy</option><option value="rent" data-t="rent">Rent</option><option value="sell" data-t="sell">Sell</option></select><p class="err" id="e-intent"></p></div>
+    <div><label for="property" data-t="property">Property</label><select id="property" name="property"><option value="apartment" data-t="apartment">Apartment</option><option value="villa" data-t="villa">Villa</option><option value="land" data-t="land">Land</option><option value="office" data-t="office">Office</option></select><p class="err" id="e-property"></p></div>
+    <div><label for="area" data-t="area">Area (optional)</label><input id="area" name="area" maxlength="80"></div>
+    <div><label for="budget" data-t="budget">Budget in JOD (optional)</label><input id="budget" name="budget" inputmode="numeric" maxlength="12" dir="ltr"><p class="err" id="e-budget"></p></div>
+    <div class="wide"><label for="timeline" data-t="timeline">When?</label><select id="timeline" name="timeline"><option value="unknown" data-t="t0">Not sure yet</option><option value="now" data-t="t1">This month</option><option value="quarter" data-t="t2">Within 3 months</option><option value="later" data-t="t3">Later</option></select></div>
+    <div class="wide"><label for="message" data-t="message">What should the agent know? (optional)</label><textarea id="message" name="message" maxlength="1500"></textarea></div>
+    <label class="check wide"><input type="checkbox" name="whatsapp_ok"><span data-t="wa">Send me the confirmation on WhatsApp.</span></label>
+    <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+    <p class="err wide" id="e-form" role="alert"></p>
+    <button class="btn wide" id="send" data-t="send">Send my request</button>
+  </form>
+  <div class="done" id="done" tabindex="-1" hidden><h2 data-t="ok1">We have your request</h2><p class="ref" id="ref"></p><p data-t="ok2">An agent will call you. Keep this number for the call.</p><button class="plain" id="more" data-t="more">Send another request</button></div>
+  </div>
+</div></main>
+<footer class="wrap" data-t="foot">Your details are used only to answer this request.</footer>
+<script src="form.js"></script>
+</body>
+</html>

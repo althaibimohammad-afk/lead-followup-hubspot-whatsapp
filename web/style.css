@@ -1,0 +1,15 @@
+:root{--ink:#1f2a17;--soft:#56634c;--olive:#4f6b22;--mist:#eef3e6;--line:#ccd6bf;--clay:#c2461f;--gold:#8a6100;--r:12px}
+*{box-sizing:border-box;margin:0}
+body{font:400 1rem/1.65 "Readex Pro","Segoe UI",Tahoma,sans-serif;color:var(--ink);background:#fff}
+.wrap{max-width:1160px;margin:auto;padding-inline:clamp(16px,4vw,40px)}
+.demo{background:var(--ink);color:#fff;text-align:center;font-size:.875rem;padding:6px 16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-block:18px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:1.15rem}
+h1{font-size:clamp(2rem,4.6vw,3.2rem);line-height:1.2;font-weight:600;text-wrap:balance}
+h2{font-size:1.35rem;line-height:1.35;font-weight:600}
+button,input,select,textarea{font:inherit;color:inherit}
+.btn{border:0;border-radius:var(--r);background:var(--olive);color:#fff;font-weight:600;min-height:50px;padding:10px 22px;cursor:pointer}
+.btn:hover{background:#3f561a}.btn[disabled]{opacity:.6;cursor:wait}
+.plain{border:1.5px solid var(--line);background:#fff;border-radius:var(--r);min-height:42px;padding:6px 16px;cursor:pointer}.plain:hover{border-color:var(--olive)}
+:is(button,input,select,textarea,a):focus-visible{outline:3px solid #e0a100;outline-offset:2px}
+.err{color:var(--clay);font-size:.9rem}

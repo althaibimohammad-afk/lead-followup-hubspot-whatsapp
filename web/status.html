@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lead status, Olive Gate Realty</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css">
+<style>
+body{background:var(--mist)}header{padding-block:18px 10px;flex-wrap:wrap}.sub{color:var(--soft);font-size:.95rem}
+.nums{display:grid;grid-template-columns:repeat(5,1fr);background:#fff;border:1px solid var(--line);border-radius:16px;margin-block:12px 22px}
+.nums div{padding:16px 20px;border-inline-start:1px solid var(--line)}.nums div:first-child{border:0}.nums b{display:block;font-size:1.9rem;line-height:1.2;font-weight:600;font-variant-numeric:tabular-nums}.nums span{color:var(--soft);font-size:.9rem}.nums .bad b{color:var(--clay)}
+#list{list-style:none;padding:0;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+#list>li{display:grid;grid-template-columns:70px 1fr 190px 330px;gap:18px;padding:15px 20px;border-top:1px solid var(--line);align-items:start}#list>li:first-child{border:0}
+.g{font-weight:600;text-transform:capitalize}.g.hot{color:var(--clay)}.g.warm{color:var(--gold)}.g.cold{color:var(--soft)}.g small{display:block;font-weight:400;color:var(--soft)}
+.who b{font-weight:600}.who p{color:var(--soft);font-size:.93rem;overflow-wrap:anywhere}.late{color:var(--clay);font-weight:600}.ok{color:var(--olive);font-weight:600}
+.steps{list-style:none;padding:0;display:grid;gap:2px;font-size:.9rem}.steps li{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.dot{width:9px;height:9px;border-radius:50%;background:var(--olive);flex:none}.waiting .dot,.running .dot{background:#e0a100}.failed .dot{background:var(--clay)}.failed button{min-height:32px;padding:2px 12px;font-size:.85rem}.why{flex-basis:100%;color:var(--clay);overflow-wrap:anywhere}
+.box{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-block:22px}.box ul{padding:0;list-style:none;font-size:.92rem;overflow-wrap:anywhere}.box li{padding-block:6px}#list>.empty{display:block;padding:36px 20px;text-align:center;color:var(--soft)}
+@media(max-width:1000px){#list>li{grid-template-columns:60px 1fr}.due,.steps{grid-column:2}.nums{grid-template-columns:1fr 1fr}.nums div{border:0}}
+</style>
+</head>
+<body><div class="wrap">
+<header><div><h1 style="font-size:1.6rem">Lead status</h1><p class="sub">Last 7 days. The sales team works in HubSpot; this page shows what the automation did.</p></div><p class="sub" id="fresh" role="status"></p></header>
+<div class="nums" id="nums"></div><ul id="list"></ul><section class="box" id="errs" hidden><h2>Problems in the last 24 hours</h2><ul></ul></section>
+</div><script src="status.js"></script></body></html>
