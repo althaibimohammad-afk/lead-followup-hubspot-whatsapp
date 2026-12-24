@@ -1,0 +1,32 @@
+# The leads database and pages. n8n itself is not touched: it reaches the database at host.docker.internal:5434.
+name: leads
+services:
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: leads
+      POSTGRES_USER: leads
+      POSTGRES_PASSWORD: leads_local_only    # reachable from this computer only
+      PHONE_NUMBER_ID: ${PHONE_NUMBER_ID:-}
+      SALES_WHATSAPP: ${SALES_WHATSAPP:-}
+      MANAGER_WHATSAPP: ${MANAGER_WHATSAPP:-}
+      DEMO: ${DEMO:-0}
+    ports:
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - leads_db:/var/lib/postgresql/data
+      - ./db:/docker-entrypoint-initdb.d:ro  # runs once, on an empty database
+  pages:
+    image: nginx:1.28-alpine
+    restart: unless-stopped
+    environment:
+      UPSTREAM: http://host.docker.internal:5678
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    ports:
+      - "127.0.0.1:8091:80"                  # this computer only
+    volumes:
+      - ./web:/usr/share/nginx/html:ro
+      - ./pages.conf.template:/etc/nginx/templates/default.conf.template:ro
+volumes:
+  leads_db:

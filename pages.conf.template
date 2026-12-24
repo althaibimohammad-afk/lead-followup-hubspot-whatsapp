@@ -1,0 +1,15 @@
+# Pages for this computer only: http://localhost:8091 (form) and http://localhost:8091/status.html
+limit_req_zone $binary_remote_addr zone=lead:1m rate=20r/m;
+server { listen 80 default_server; return 444; }          # any other host name is refused
+server {
+  listen 80;
+  server_name localhost 127.0.0.1;
+  root /usr/share/nginx/html;
+  add_header X-Content-Type-Options nosniff always;
+  add_header X-Frame-Options DENY always;
+  add_header Referrer-Policy no-referrer always;
+  add_header Cache-Control no-store always;
+  client_max_body_size 32k;
+  location = /api/lead { limit_req zone=lead burst=10 nodelay; if ($http_content_type !~ "^application/json") { return 415; } proxy_pass ${UPSTREAM}/webhook/lead-intake; }
+  location = /api/board { if ($http_content_type !~ "^application/json") { return 415; } proxy_pass ${UPSTREAM}/webhook/lead-board; }
+}
