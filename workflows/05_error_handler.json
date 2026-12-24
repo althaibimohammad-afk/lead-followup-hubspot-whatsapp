@@ -1,0 +1,78 @@
+{
+  "id": "leadsWf05Errors0",
+  "name": "Leads 05 - Error Handler",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Runs when any workflow fails\nSaves the error. It shows on the status page.",
+        "width": 740,
+        "height": 340,
+        "color": 7
+      },
+      "id": "9dcb6efa-0c9c-5355-81af-c0da714b0f6b",
+      "name": "Note Errors",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -120
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "cea466d6-3e34-5531-b346-3798cbb34073",
+      "name": "On Workflow Error",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT log_error($1, $2, $3, $4)",
+        "options": {
+          "queryReplacement": "={{ [$json.workflow?.name ?? null, $json.execution?.lastNodeExecuted ?? null, $json.execution?.error?.message ?? $json.trigger?.error?.message ?? 'unknown', String($json.execution?.id ?? '')] }}"
+        }
+      },
+      "id": "1a4571d9-3548-5ca1-97e7-4258f5d14d72",
+      "name": "Save Error",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        240,
+        40
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "leadsPostgres001",
+          "name": "Leads PostgreSQL"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    }
+  ],
+  "connections": {
+    "On Workflow Error": {
+      "main": [
+        [
+          {
+            "node": "Save Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Amman"
+  },
+  "active": false,
+  "pinData": {}
+}

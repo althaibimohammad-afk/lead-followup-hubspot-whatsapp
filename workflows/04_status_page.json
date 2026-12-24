@@ -1,0 +1,114 @@
+{
+  "id": "leadsWf04Board00",
+  "name": "Leads 04 - Status Page",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Behind the status page\nReads the numbers for the page on this computer, and restarts a failed task when somebody presses Try again.",
+        "width": 760,
+        "height": 360,
+        "color": 7
+      },
+      "id": "90d198f3-8753-5f13-92da-2fc90f1abb0b",
+      "name": "Note Board",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lead-board",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "7f09407a-3526-5486-bf65-78c2028ce28e",
+      "name": "Page Request",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        40
+      ],
+      "webhookId": "7f09407a-3526-5486-bf65-78c2028ce28e"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT board($1::jsonb) AS result",
+        "options": {
+          "queryReplacement": "={{ [JSON.stringify($json.body ?? {})] }}"
+        }
+      },
+      "id": "e8cffd7b-c25a-5ceb-957f-2a6935fb75de",
+      "name": "Read Board",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        240,
+        40
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "leadsPostgres001",
+          "name": "Leads PostgreSQL"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.result) }}",
+        "options": {
+          "responseCode": "={{ 200 }}"
+        }
+      },
+      "id": "7bdb23fe-8158-5721-a55d-c614207b8a60",
+      "name": "Answer Page",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        40
+      ]
+    }
+  ],
+  "connections": {
+    "Page Request": {
+      "main": [
+        [
+          {
+            "node": "Read Board",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Board": {
+      "main": [
+        [
+          {
+            "node": "Answer Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Amman",
+    "saveDataSuccessExecution": "none",
+    "errorWorkflow": "leadsWf05Errors0"
+  },
+  "active": false,
+  "pinData": {}
+}

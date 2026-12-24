@@ -1,0 +1,338 @@
+{
+  "id": "leadsWf03Watch00",
+  "name": "Leads 03 - Follow-up Watch",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Did anybody call?\nEvery 2 minutes: reads the lead status the sales team set in HubSpot, for up to 100 open leads in one request. A lead still marked New after its deadline creates an alert for the agent, then for the manager. If HubSpot cannot be read, late alerts still go out. This run also restarts tasks that are due again. Successful runs are not kept, so the n8n history stays clean.",
+        "width": 1680,
+        "height": 540,
+        "color": 7
+      },
+      "id": "2ac47f6e-8802-5bde-9fd3-16865bf2b680",
+      "name": "Note Watch",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -180
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 2
+            }
+          ]
+        }
+      },
+      "id": "48f6d4e8-464c-57cb-8666-2e4ba3f1fb4e",
+      "name": "Every 2 Minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT open_leads() AS ask",
+        "options": {}
+      },
+      "id": "4c996a31-d862-56c6-b25e-21d465132143",
+      "name": "Open Leads",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        220,
+        120
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "leadsPostgres001",
+          "name": "Leads PostgreSQL"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "3dbb290d-8792-587c-9d4c-0c03a0b920e9",
+              "leftValue": "={{ String($json.ask.inputs.length > 0) }}",
+              "rightValue": "true",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2b970d1f-e017-5931-8223-064a5599dd6c",
+      "name": "Any in HubSpot",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.hubapi.com/crm/objects/2026-09/contacts/batch/read",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "hubspotAppToken",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ properties: ['hs_lead_status'], inputs: $json.ask.inputs }) }}",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "id": "6c99828c-b748-5a48-b50c-dcef92146f14",
+      "name": "Read Lead Status",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        680,
+        20
+      ],
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "leadsHubSpot0001",
+          "name": "Leads HubSpot"
+        }
+      },
+      "onError": "continueErrorOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM save_statuses($1::jsonb, $2::jsonb, NULL)",
+        "options": {
+          "queryReplacement": "={{ [JSON.stringify($json), JSON.stringify($('Open Leads').first().json.ask.inputs)] }}"
+        }
+      },
+      "id": "9ffd6af0-8d83-5556-a8bd-3adddbcfe875",
+      "name": "Save Statuses",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        920,
+        0
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "leadsPostgres001",
+          "name": "Leads PostgreSQL"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM save_statuses(NULL, '[]', $1)",
+        "options": {
+          "queryReplacement": "={{ [$json.error ? String($json.error?.description ?? $json.error?.message ?? $json.error ?? 'failed') : null] }}"
+        }
+      },
+      "id": "ea3dabd5-a005-5323-8f1b-c3e02ae533ca",
+      "name": "Check Deadlines Only",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        920,
+        200
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "leadsPostgres001",
+          "name": "Leads PostgreSQL"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "55b90520-27e6-503d-8e7f-ca6390d36123",
+              "leftValue": "={{ String($json.due_tasks > 0) }}",
+              "rightValue": "true",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "58b8420e-10e7-51ac-b49f-76dd27d1f371",
+      "name": "Something Is Due",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        1160,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "leadsWf02Process",
+          "mode": "id"
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      },
+      "id": "6dd96865-4d7d-5c31-9e1e-631118308ac9",
+      "name": "Process Due Tasks",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1400,
+        120
+      ]
+    }
+  ],
+  "connections": {
+    "Every 2 Minutes": {
+      "main": [
+        [
+          {
+            "node": "Open Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Open Leads": {
+      "main": [
+        [
+          {
+            "node": "Any in HubSpot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Any in HubSpot": {
+      "main": [
+        [
+          {
+            "node": "Read Lead Status",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Check Deadlines Only",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Lead Status": {
+      "main": [
+        [
+          {
+            "node": "Save Statuses",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Check Deadlines Only",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Statuses": {
+      "main": [
+        [
+          {
+            "node": "Something Is Due",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Deadlines Only": {
+      "main": [
+        [
+          {
+            "node": "Something Is Due",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Something Is Due": {
+      "main": [
+        [
+          {
+            "node": "Process Due Tasks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Amman",
+    "saveDataSuccessExecution": "none",
+    "errorWorkflow": "leadsWf05Errors0"
+  },
+  "active": false,
+  "pinData": {}
+}
